@@ -23,13 +23,15 @@ if(_sa&&!/settings=1/.test(location.search)&&(_m==='open'||(_m==='auto'&&/iPhone
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:var(--brand);-webkit-text-size-adjust:100%}
-.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 24px) 24px calc(var(--sab) + 24px);
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(var(--sat) + 24px) 24px calc(var(--sab) + 24px);
   background:radial-gradient(1200px 600px at 10% -10%,#27406f 0%,var(--brand) 45%,#0d1529 100%);color:#fff;text-align:center;overflow:auto}
 .screen.show{display:flex}
+.screen>*{flex-shrink:0}.screen>:first-child{margin-top:auto}.screen>:last-child{margin-bottom:auto}
+.screen{-webkit-overflow-scrolling:touch}
 .logo{width:88px;height:88px;border-radius:22px;background:#fff;display:grid;place-items:center;box-shadow:0 12px 36px rgba(0,0,0,.35);margin-bottom:18px;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:contain}
 h1{font-size:20px;margin:0 0 4px;font-weight:700}
-.sub{font-size:13px;opacity:.75;margin-bottom:22px}
+.sub{font-size:13.5px;opacity:.9;margin-bottom:22px}
 .spin{width:28px;height:28px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;margin:8px auto}
 @keyframes r{to{transform:rotate(360deg)}}
 .card{width:100%;max-width:440px;background:#fff;color:var(--fg);border-radius:18px;padding:20px 22px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -42,9 +44,9 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .btn.acc{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn:active{transform:translateY(1px)}
-.help{font-size:12.5px;color:var(--fg3);border-top:1px solid var(--line);padding-top:10px;margin-top:12px;line-height:1.55}
-.help a{color:#1c4f8c;text-decoration:none}
-.ft{color:rgba(255,255,255,.55);font-size:12px;margin-top:18px}
+.help{font-size:13.5px;color:var(--fg3);border-top:1px solid var(--line);padding-top:10px;margin-top:12px;line-height:1.55}
+.help a{color:#1c4f8c;text-decoration:none;display:inline-block;padding:12px 6px;margin:-6px 0;font-weight:600}
+.ft{color:rgba(255,255,255,.8);font-size:13px;margin-top:18px}
 .gear{position:fixed;top:calc(var(--sat) + 10px);right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer}
 /* Chế độ khung */
 #frameWrap{position:fixed;inset:0;display:none;background:var(--brand);padding-top:var(--sat)}
@@ -58,6 +60,12 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 .row{display:flex;gap:8px;margin-top:8px}
 .row .btn{margin:0}
 .note{background:#fbe9dc;color:#8a4a16;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sab) + 28px);transform:translateX(-50%);background:#15213a;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:2147483600;box-shadow:0 8px 24px rgba(0,0,0,.3);display:none;max-width:90vw;text-align:center}
+#toast.show{display:block}
+#busy{position:fixed;inset:0;z-index:2147483500;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,80,126,.92);color:#fff;font-size:15px;text-align:center;padding:24px}
+#busy.show{display:flex}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--brand);font:inherit;font-weight:600;font-size:15px;padding:12px 8px 12px 0;min-height:44px;margin:-8px 0 4px;cursor:pointer}
+details.lk summary{cursor:pointer;color:#1c4f8c;font-size:14px;padding:12px 0;min-height:44px;font-weight:600}
 code.lnk{display:block;font-size:11px;word-break:break-all;background:#f3f5f9;padding:8px;border-radius:8px;color:var(--fg2);margin:6px 0 10px}
 </style>
 <style id="hl-splash-css">
@@ -131,7 +139,7 @@ html.hl-open #hl-splash{display:none}
       <p>Trên <b>iPhone / iPad</b> (mở bằng <b>Safari</b>):</p>
       <ol>
         <li>Bấm nút <b>Chia sẻ</b> <span class="pill">⎙ ở thanh dưới</span></li>
-        <li>Kéo xuống, chọn <b>Thêm vào MH chính</b> (Add to Home Screen)</li>
+        <li>Kéo xuống, chọn <b>Thêm vào Màn hình chính</b></li>
         <li>Bấm <b>Thêm</b>. Biểu tượng <b>Vận hành HL</b> xuất hiện ngoài màn hình</li>
       </ol>
       <div class="note" id="iosNotSafari" style="display:none">Bạn đang mở bằng trình duyệt khác Safari. Hãy chép link này và mở trong <b>Safari</b> để cài được ứng dụng.</div>
@@ -139,7 +147,7 @@ html.hl-open #hl-splash{display:none}
     <div id="gAndroid" style="display:none">
       <p>Trên <b>Android</b> (mở bằng <b>Chrome</b>):</p>
       <ol>
-        <li>Bấm nút <b>Cài ứng dụng</b> bên dưới (nếu có), hoặc</li>
+        <li id="liInstall" style="display:none">Bấm nút cam <b>Cài ứng dụng</b> bên dưới, hoặc</li>
         <li>Bấm <b>⋮</b> góc trên phải → <b>Thêm vào Màn hình chính</b> / <b>Cài đặt ứng dụng</b></li>
       </ol>
       <button class="btn acc" id="btnInstall" style="display:none" onclick="doInstall()">⬇ Cài ứng dụng</button>
@@ -165,20 +173,23 @@ html.hl-open #hl-splash{display:none}
 <!-- 4. Cài đặt -->
 <div class="screen" id="sSettings">
   <div class="card">
+    <button class="back" onclick="closeSettings()">← Quay lại</button>
     <span class="tag">Cài đặt ứng dụng</span>
     <p>Cách mở Bảng điều hành trên thiết bị này:</p>
-    <button class="btn" id="mFrame" onclick="setMode('frame')">Nhúng trong khung (Android, máy tính)</button>
-    <button class="btn" id="mOpen" onclick="setMode('open')">Mở trực tiếp (iPhone / iPad)</button>
+    <button class="btn" id="mFrame" onclick="setMode('frame')">Mở bên trong app (Android, máy tính)</button>
+    <button class="btn" id="mOpen" onclick="setMode('open')">Mở bằng trình duyệt (iPhone / iPad)</button>
     <button class="btn" id="mAuto" onclick="setMode('auto')">Tự động theo thiết bị</button>
-    <p style="margin-top:12px">Link ứng dụng:</p>
-    <code class="lnk" id="cfgUrl"></code>
+    <p id="modeNow" style="margin-top:10px;font-size:13px"></p>
+    <details class="lk"><summary>Xem link ứng dụng</summary><code class="lnk" id="cfgUrl"></code></details>
     <div class="row"><button class="btn" onclick="copyLink()">Chép link</button><button class="btn pri" onclick="go()">Mở ngay</button></div>
-    <div class="help">Phiên bản vỏ: <span id="ver"></span> · <a href="#" onclick="clearCache();return false">Xóa đệm &amp; tải lại</a></div>
+    <div class="help">Phiên bản app: <span id="ver"></span> · <a href="#" onclick="clearCache();return false">Làm mới app</a></div>
   </div>
 </div>
 
 <!-- 5. Chế độ khung -->
 <div id="frameWrap"><iframe id="app" title="Bảng điều hành Vận hành" allow="clipboard-write; camera; microphone; geolocation"></iframe></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="busy"><div class="spin"></div><div>Đang mở Bảng điều hành…<br><span style="font-size:13px;opacity:.85">Lần đầu có thể mất 5–10 giây</span></div></div>
 <div id="bar">
   <span>Chưa thấy ứng dụng hiện ra?</span>
   <button class="btn pri" onclick="loginThenBack()">Đăng nhập tài khoản trường</button>
@@ -217,14 +228,17 @@ html.hl-open #hl-splash{display:none}
   if (sp) sp.addEventListener('click', function(){ endSplash(false); });
 
   // ---------- Hành động ----------
+  function toast(t){ var e = document.getElementById('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(window.__tt); window.__tt = setTimeout(function(){ e.classList.remove('show'); }, 2600); }
+  window.addEventListener('pageshow', function(){ document.getElementById('busy').classList.remove('show'); });
   window.go = function(){ if (!C.appUrl) { alert('Chưa cấu hình link ứng dụng (config.js).'); return; } if (mode() === 'frame' && standalone) openFrame(); else openDirect(); };
-  window.openDirect = function(){ document.documentElement.classList.add('hl-open'); location.href = C.appUrl; };
+  window.openDirect = function(){ document.documentElement.classList.add('hl-open'); document.getElementById('busy').classList.add('show'); location.href = C.appUrl; };
   window.loginThenBack = function(){
     location.href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(shellUrl) + '&hd=' + encodeURIComponent(C.domain || '');
   };
-  window.openSettings = function(){ clearTimeout(window.__auto); ['frame','open','auto'].forEach(function(m){ var b = document.getElementById('m' + m.charAt(0).toUpperCase() + m.slice(1)); b.className = 'btn' + ((S.mode || 'auto') === m ? ' pri' : ''); }); show('sSettings'); };
-  window.setMode = function(m){ S.mode = m; save(); openSettings(); };
-  window.copyLink = function(){ var u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ alert('Đã chép link:\n' + u); }, function(){ prompt('Chép link này:', u); }); };
+  window.openSettings = function(){ clearTimeout(window.__auto); var cur = S.mode || C.mode || 'auto'; ['frame','open','auto'].forEach(function(m){ var b = document.getElementById('m' + m.charAt(0).toUpperCase() + m.slice(1)); b.className = 'btn' + (cur === m ? ' pri' : ''); b.setAttribute('aria-pressed', cur === m ? 'true' : 'false'); if (cur === m) b.textContent = b.textContent.replace(/^✓ /, ''), b.textContent = '✓ ' + b.textContent; else b.textContent = b.textContent.replace(/^✓ /, ''); }); document.getElementById('mFrame').style.display = isIOS ? 'none' : ''; document.getElementById('modeNow').textContent = 'Đang dùng: ' + (mode() === 'frame' ? 'mở bên trong app' : 'mở bằng trình duyệt') + '.'; show('sSettings'); };
+  window.closeSettings = function(){ if (standalone) { go(); return; } guide(); };
+  window.setMode = function(m){ S.mode = m; save(); openSettings(); toast('Đã lưu cách mở'); };
+  window.copyLink = function(){ var u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('Đã chép link. Dán vào Zalo hoặc Chat để gửi đồng nghiệp.'); }, function(){ prompt('Chép link này:', u); }); };
   window.clearCache = function(){ if (window.caches) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(function(){ location.reload(); }); else location.reload(); };
   window.hideBar = function(remember){ document.getElementById('bar').classList.remove('show'); if (remember) { S.barHiddenUntil = Date.now() + 7*864e5; save(); } };
 
@@ -239,7 +253,7 @@ html.hl-open #hl-splash{display:none}
 
   // ---------- Cài đặt (Android) ----------
   var deferred = null;
-  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; var b = document.getElementById('btnInstall'); if (b) b.style.display = 'flex'; });
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; var b = document.getElementById('btnInstall'); if (b) b.style.display = 'flex'; var li = document.getElementById('liInstall'); if (li) li.style.display = ''; });
   window.doInstall = function(){ if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; }); };
   window.addEventListener('appinstalled', function(){ document.getElementById('splashMsg').textContent = 'Đã cài. Mở từ màn hình chính.'; });
 
@@ -249,11 +263,12 @@ html.hl-open #hl-splash{display:none}
   // ---------- Điều hướng ----------
   if (!navigator.onLine) { show('sOffline'); window.addEventListener('online', function(){ location.reload(); }); return; }
   if (/settings=1/.test(location.search)) { openSettings(); return; }
-  if (!standalone) {
+  function guide(){
     document.getElementById(isIOS ? 'gIos' : isAndroid ? 'gAndroid' : 'gDesktop').style.display = 'block';
     if (isIOS && !isSafari) document.getElementById('iosNotSafari').style.display = 'block';
-    show('sGuide'); return;
+    show('sGuide');
   }
+  if (!standalone) { guide(); return; }
   // Đang chạy như app: mở ngay. Khung (Android): Bảng điều hành tải ngầm sau hiệu ứng. Mở trực tiếp (iPhone): chuyển trang ngay, hiệu ứng hiện bên trong Bảng điều hành.
   if (mode() === 'frame') openFrame(); else openDirect();
 })();
