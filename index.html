@@ -49,7 +49,9 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 .ft{color:rgba(255,255,255,.8);font-size:13px;margin-top:18px}
 .gear{position:fixed;top:calc(var(--sat) + 10px);right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer}
 /* Chế độ khung */
-#frameWrap{position:fixed;inset:0;display:none;background:var(--brand);padding-top:var(--sat)}
+#frameWrap{position:fixed;inset:0;display:none;background:var(--brand);padding-top:var(--sat);padding-bottom:var(--sab);box-sizing:border-box}
+/* 17/12: chừa vùng thanh điều hướng Android/iPhone phía dưới, để thanh tab và dòng cuối của app không bị che */
+#frameWrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--sab);background:#fff}
 #frameWrap.show{display:block}
 #app{width:100%;height:100%;border:0;background:#fff;display:block}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(var(--sab) + 10px);display:none;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 -8px 24px rgba(0,0,0,.18);font-size:13px;color:var(--fg2)}
