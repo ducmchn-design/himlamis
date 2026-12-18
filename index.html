@@ -211,7 +211,7 @@ html.hl-open #hl-splash{display:none}
   try { S = JSON.parse(localStorage.getItem('hlis') || '{}'); } catch (e) {}
   function save(){ try { localStorage.setItem('hlis', JSON.stringify(S)); } catch (e) {} }
   function show(id){ endSplash(true); document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('show'); }); document.getElementById('frameWrap').classList.remove('show'); if (id) document.getElementById(id).classList.add('show'); }
-  function mode(){ var m = S.mode || C.mode || 'auto'; if (m !== 'auto') return m; return isIOS ? 'open' : 'frame'; }
+  function mode(){ if (/[?&]apk=2/.test(location.search)) return 'frame'; /* 18/12: app Android (TWA) luôn mở trong khung để giữ toàn màn hình */ var m = S.mode || C.mode || 'auto'; if (m !== 'auto') return m; return isIOS ? 'open' : 'frame'; }
   var shellUrl = location.origin + location.pathname.replace(/[^\/]*$/, '') + 'index.html?source=pwa';
 
   document.getElementById('cfgUrl').textContent = C.appUrl || '(chưa cấu hình appUrl trong config.js)';
