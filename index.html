@@ -235,7 +235,7 @@ html.hl-open #hl-splash{display:none}
   window.go = function(){ if (!C.appUrl) { alert('Chưa cấu hình link ứng dụng (config.js).'); return; } if (mode() === 'frame' && standalone) openFrame(); else openDirect(); };
   window.openDirect = function(){ document.documentElement.classList.add('hl-open'); document.getElementById('busy').classList.add('show'); location.href = C.appUrl; };
   window.loginThenBack = function(){
-    location.href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(shellUrl) + '&hd=' + encodeURIComponent(C.domain || '');
+    /* 18/12: Google chỉ cho continue về tên miền Google (về github.io báo lỗi 400) → đăng nhập xong vào thẳng Bảng điều hành */ document.getElementById('busy').classList.add('show'); location.href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(C.appUrl) + '&hd=' + encodeURIComponent(C.domain || '');
   };
   window.openSettings = function(){ clearTimeout(window.__auto); var cur = S.mode || C.mode || 'auto'; ['frame','open','auto'].forEach(function(m){ var b = document.getElementById('m' + m.charAt(0).toUpperCase() + m.slice(1)); b.className = 'btn' + (cur === m ? ' pri' : ''); b.setAttribute('aria-pressed', cur === m ? 'true' : 'false'); if (cur === m) b.textContent = b.textContent.replace(/^✓ /, ''), b.textContent = '✓ ' + b.textContent; else b.textContent = b.textContent.replace(/^✓ /, ''); }); document.getElementById('mFrame').style.display = isIOS ? 'none' : ''; document.getElementById('modeNow').textContent = 'Đang dùng: ' + (mode() === 'frame' ? 'mở bên trong app' : 'mở bằng trình duyệt') + '.'; show('sSettings'); };
   window.closeSettings = function(){ if (standalone) { go(); return; } guide(); };
@@ -250,7 +250,7 @@ html.hl-open #hl-splash{display:none}
   function openFrame(){
     document.querySelectorAll('.screen').forEach(function(x){ x.classList.remove('show'); }); document.getElementById('frameWrap').classList.add('show'); setInterval(maybeEnd, 250);
     var f = document.getElementById('app'); if (!f.src) f.src = C.appUrl + (C.appUrl.indexOf('?') < 0 ? '?' : '&') + 'shell=2';
-    setTimeout(function(){ if (!ready && !(S.barHiddenUntil > Date.now())) document.getElementById('bar').classList.add('show'); }, C.readyTimeout || 7000);
+    setTimeout(function(){ if (!ready && !(S.barHiddenUntil > Date.now())) document.getElementById('bar').classList.add('show'); }, /[?&]apk=/.test(location.search) ? 20000 : (C.readyTimeout || 7000)); /* app Android: Bảng điều hành tải ~15–30 giây, đừng hiện thanh nhắc quá sớm */
   }
 
   // ---------- Cài đặt (Android) ----------
