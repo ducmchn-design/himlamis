@@ -25,7 +25,7 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 .meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:12px 0 18px}
 .meter i{display:block;height:100%;width:0;background:var(--sky);transition:width .1s}
 .big{display:block;width:150px;height:150px;margin:0 auto 16px;border-radius:50%;border:0;font:inherit;font-weight:700;font-size:18px;color:#fff;background:var(--blue);box-shadow:0 6px 18px rgba(5,87,138,.25)}
-.big.rec{background:var(--red)}
+.big.rec{background:var(--red)}.big.rec:disabled{opacity:1}
 .row{display:flex;gap:10px}
 .row button{flex:1}
 button.sec{font:inherit;font-weight:600;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue)}
@@ -120,11 +120,11 @@ async function ketThuc(){
 
 /* ---- Gửi sang Web App Nhắc việc (cửa sổ đã mở trang này) ---- */
 function bat(){ return new Promise(ok=>{
-  if(!window.opener) return ok(false);
+  const cha=window.opener||(parent!==window?parent:null); if(!cha) return ok(false);
   if(opOrigin) return ok(true);
-  const h=e=>{ if(e.data&&e.data.t==='nv-hello'&&/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)){ opOrigin=e.origin; opWin=e.source; removeEventListener('message',h); ok(true);} };
+  const h=e=>{ if(e.data&&e.data.t==='nv-hello'&&(e.origin===location.origin||/\.googleusercontent\.com$/.test(new URL(e.origin).hostname))){ opOrigin=e.origin; opWin=e.source; removeEventListener('message',h); ok(true);} };
   addEventListener('message',h);
-  try{ window.opener.postMessage({t:'nv-rec-ready'},'*'); }catch(e){}
+  try{ cha.postMessage({t:'nv-rec-ready'},cha===parent?location.origin:'*'); }catch(e){}
   setTimeout(()=>{ removeEventListener('message',h); ok(!!opOrigin); },5000);
 });}
 async function gui(p){
@@ -144,7 +144,7 @@ async function gui(p){
       if(e.data.t==='nv-xong'||e.data.t==='nv-loi'){ removeEventListener('message',h); ok(e.data); } }; addEventListener('message',h); });
     opWin.postMessage({t:'nv-file',buf:buf,mime:mime,ten:ten,loai:loai,ngay:ngay},opOrigin,[buf]);
     const kq=await xong;
-    if(kq.t==='nv-xong'){ await xoaPhien(p); trangThai('Đã lên Drive ✓'); $('#kq').innerHTML='Đã gửi <b>'+kq.ten+'</b>. Biên bản nháp và việc sẽ về tab <b>Chờ duyệt</b>, kèm 1 tin Chat. Có thể đóng trang này.'; return lamLai(); }
+    if(kq.t==='nv-xong'){ await xoaPhien(p); trangThai('Đã lên Drive ✓'); $('#kq').innerHTML='Đã gửi <b>'+kq.ten+'</b>. Bản ghi nằm ở Hộp thu, mục Ghi âm. '+(qs.get('khung')?'Bấm Về app để làm tiếp.':'Có thể đóng trang này.')+''; return lamLai(); }
     trangThai('Gửi lỗi: '+(kq.loi||''));
   } else trangThai('Không kết nối được với Web App Nhắc việc.');
   $('#kq').innerHTML='Bản ghi vẫn lưu trên máy. <button class="sec" id="taiVe" style="margin-top:8px;width:100%">Tải file về máy</button> rồi tải lên ở tab Ghi âm của Web App.';

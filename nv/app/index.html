@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05578A">
+<title>Trợ lý công việc</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- Vỏ của app Android "Trợ lý công việc". Dữ liệu nằm trong Web App Apps Script mở ở khung bên dưới; trang này không lưu và không gửi dữ liệu đi đâu. Đổi link: sửa APP. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#05578A;overflow:hidden}
+body{font:16px/1.5 'Be Vietnam Pro',Arial,sans-serif;color:#444446}
+iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#F4F8FB}
+#cho{position:fixed;inset:0;z-index:2;background:#05578A;color:#fff;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#cho>*{flex-shrink:0}#cho>:first-child{margin-top:auto}#cho>:last-child{margin-bottom:auto}
+#cho img{width:96px;height:96px;border-radius:24px}
+h1{font-size:24px;line-height:1.3;margin:20px 0 4px}p{margin:0;max-width:34ch;color:#D5E8F4}
+.vet{width:120px;height:4px;border-radius:2px;background:#2F7AA8;margin-top:24px;overflow:hidden}.vet i{display:block;width:40%;height:100%;border-radius:2px;background:#EAAF4F;animation:di 1.2s infinite ease-in-out}
+@keyframes di{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.vet i{animation:none;width:100%}}
+#nut{display:grid;gap:12px;width:min(320px,100%);margin-top:24px}
+button,.nut{font:inherit;font-weight:600;min-height:52px;border-radius:14px;border:1px solid #6FA6C8;background:none;color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.nut.p{background:#fff;color:#05578A;border-color:#fff}:focus-visible{outline:3px solid #06A3D8;outline-offset:2px}
+#ghi{position:fixed;inset:0;z-index:3;background:#F4F8FB;display:grid;grid-template-rows:auto 1fr}
+#ghi iframe{position:static}#ghi .d{background:#05578A;padding:6px 8px;display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}#ghi .d span{flex:1}#ghi button{min-height:44px;padding:6px 16px}
+</style>
+</head>
+<body>
+<iframe id="app" title="Trợ lý công việc" allow="clipboard-write; clipboard-read; autoplay; fullscreen"></iframe>
+<div id="cho" role="status"><img src="icon-192.png" alt=""><h1 id="td">Trợ lý công việc</h1><p id="nd">Đang mở sổ công việc…</p><div class="vet" id="vet"><i></i></div>
+<div id="nut" hidden><a class="nut p" id="dn" target="_blank" rel="opener">Đăng nhập tài khoản trường</a><button id="lai">Mở lại</button></div></div>
+<div id="ghi" hidden><div class="d"><span>Đang ghi thì đừng tắt app. Quay lại vẫn ghi tiếp.</span><button id="ve">Về app</button></div></div>
+<script>
+(function(){
+const APP='https://script.google.com/a/macros/himlamis.edu.vn/s/AKfycbye6flVf2PXtv1aHgfWliXLvAl74E-VbDdmFt7LNLtzuS6kefW8YA96iPdd4-XJZmfl8Q/exec';
+const $=i=>document.getElementById(i),f=$('app'),laApp=o=>/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(o);
+let win=null,org='',hen=0,khoa=false,mayGhi=null,sanSang=false,roi=false;
+$('dn').href='https://accounts.google.com/AccountChooser?hd=himlamis.edu.vn&continue='+encodeURIComponent(APP);
+// Yêu cầu từ Android (chia sẻ, giữ biểu tượng) nằm sau dấu # nên không gửi lên máy chủ nào
+let viec=null;{const h=new URLSearchParams(location.hash.slice(1));if(h.get('mo'))viec={t:'nv-mo',mo:h.get('mo'),chu:(h.get('chu')||'').slice(0,2000)};if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+const gui=o=>{if(win)win.postMessage(o,org)};
+function man(td,nd,nut){$('cho').hidden=false;$('td').textContent=td;$('nd').textContent=nd;$('nut').hidden=!nut;$('vet').hidden=nut;$('dn').hidden=nut==='mang'}
+function mo(){win=null;sanSang=false;clearTimeout(hen);if(navigator.onLine===false)return man('Không có mạng','Bật Wi-Fi hoặc 4G rồi bấm Mở lại.','mang');
+ man('Trợ lý công việc','Đang mở sổ công việc…',false);f.src=APP+'?vo='+Date.now();
+ hen=setTimeout(()=>{if(!sanSang)man('Chưa vào được sổ công việc','App cần tài khoản @himlamis.edu.vn trong Chrome. Đăng nhập xong, quay lại đây và bấm Mở lại.','dn')},15000)}
+$('lai').onclick=mo;$('dn').addEventListener('click',()=>{roi=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roi&&!sanSang){roi=false;mo()}});
+addEventListener('online',()=>{if(!sanSang)mo()});
+/* Nút Quay lại của Android: đóng máy ghi, đóng hộp thoại hoặc về Hôm nay trước khi thoát app */
+let boQua=false,sau=0;
+const can=()=>{const c=sau>0||!$('ghi').hidden;if(c&&!khoa){history.pushState({k:1},'');khoa=true}else if(!c&&khoa){khoa=false;boQua=true;history.back()}};
+addEventListener('popstate',()=>{if(boQua){boQua=false;can();return}if(!khoa)return;khoa=false;if(!$('ghi').hidden){dongGhi();return}gui({t:'nv-lui'})});
+function dongGhi(){$('ghi').hidden=true;can()}
+$('ve').onclick=dongGhi;
+function moGhi(loai){if(!mayGhi){mayGhi=document.createElement('iframe');mayGhi.title='Ghi âm cuộc họp';mayGhi.allow='microphone; screen-wake-lock';mayGhi.src='../ghi/?khung=1&loai='+encodeURIComponent(loai||'Họp ngày');$('ghi').append(mayGhi)}$('ghi').hidden=false;can()}
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d.t!=='string')return;
+ if(mayGhi&&e.source===mayGhi.contentWindow&&e.origin===location.origin){if(d.t==='nv-rec-ready'||d.t==='nv-file')win?win.postMessage(d,org,d.buf?[d.buf]:[]):mayGhi.contentWindow.postMessage({t:'nv-loi',loi:'App chưa mở xong, gửi lại sau.'},location.origin);return}
+ if(!laApp(e.origin))return;
+ if(d.t==='nv-app'){win=e.source;org=e.origin;sanSang=true;clearTimeout(hen);$('cho').hidden=true;gui({t:'nv-vo'});if(viec){const v=viec;viec=null;gui(v)}return}
+ if(e.source!==win)return;
+ if(d.t==='nv-sau'){sau=d.n;can()}
+ else if(d.t==='nv-ghi')moGhi(d.loai);
+ else if(['nv-hello','nv-tien','nv-xong','nv-loi'].includes(d.t)&&mayGhi)mayGhi.contentWindow.postMessage(d,location.origin)});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+mo();
+})();
+</script>
+</body>
+</html>
