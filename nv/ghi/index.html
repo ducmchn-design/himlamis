@@ -18,7 +18,7 @@ header b{color:#fff;font-size:15px}
 main{max-width:520px;margin:0 auto;padding:18px 16px 40px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 label{display:block;font-size:13px;color:var(--deep);font-weight:600;margin:0 0 6px}
-input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#F4F8FB;color:var(--tx);margin-bottom:12px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#F4F8FB;color:var(--tx);margin-bottom:12px;min-height:44px}
 .time{font-size:56px;font-weight:700;color:var(--deep);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:6px 0 2px}
 .st{text-align:center;font-size:14px;min-height:20px}
 .st.rec{color:var(--red);font-weight:600}
@@ -28,15 +28,15 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px
 .big.rec{background:var(--red)}.big.rec:disabled{opacity:1}
 .row{display:flex;gap:10px}
 .row button{flex:1}
-button.sec{font:inherit;font-weight:600;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue)}
-button.pri{font:inherit;font-weight:600;font-size:15px;padding:12px;border-radius:10px;border:0;background:var(--blue);color:#fff}
+button.sec{font:inherit;font-weight:600;font-size:15px;padding:12px;min-height:44px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue)}
+button.pri{font:inherit;font-weight:600;font-size:15px;padding:12px;min-height:44px;border-radius:10px;border:0;background:var(--blue);color:#fff}
 button:disabled{opacity:.45}
 .hint{font-size:13px;line-height:1.5;color:#6b6b6e}
 .hint b{color:var(--deep)}
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px;display:none}
 .bar i{display:block;height:100%;width:0;background:var(--ok)}
 .warn{border-left:3px solid var(--or);padding-left:10px}
-footer{text-align:center;font-size:11px;color:var(--or);margin-top:18px}
+footer{text-align:center;font-size:13px;color:#A84F0C;margin-top:18px}
 </style>
 </head>
 <body>
@@ -151,7 +151,7 @@ async function gui(p){
   $('#taiVe').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=ten; a.click(); };
   lamLai();
 }
-function lamLai(){ rec=null; $('#btn').className='big'; $('#btn').innerHTML='Bắt đầu<br>ghi âm'; $('#btn').disabled=false; $('#dung').textContent='Tạm dừng'; kiemTraDo(); }
+function lamLai(){ rec=null; $('#tg').textContent='00:00'; $('#btn').className='big'; $('#btn').innerHTML='Bắt đầu<br>ghi âm'; $('#btn').disabled=false; $('#dung').textContent='Tạm dừng'; kiemTraDo(); }
 async function kiemTraDo(){
   const ds=(await dsPhien()).filter(x=>x.p!==phien||!rec);
   if(!ds.length){ $('#cKhoiPhuc').style.display='none'; return; }

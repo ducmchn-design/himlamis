@@ -39,7 +39,7 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 .card p{font-size:14px;line-height:1.55;color:var(--fg2);margin:0 0 10px}
 .card ol{padding-left:20px;margin:0 0 12px;font-size:14px;line-height:1.6;color:var(--fg2)}
 .card li b{color:var(--fg)}
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--fg);font:inherit;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;margin-top:8px}
 .btn.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
 .btn.acc{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -56,9 +56,9 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 #app{width:100%;height:100%;border:0;background:#fff;display:block}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(var(--sab) + 10px);display:none;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 -8px 24px rgba(0,0,0,.18);font-size:13px;color:var(--fg2)}
 #bar.show{display:flex}
-#bar .btn{width:auto;margin:0;padding:9px 12px;font-size:13px}
-#bar .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--fg3);cursor:pointer}
-.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef2f7;font-size:12px;color:var(--fg2);margin-right:6px}
+#bar .btn{width:auto;margin:0;padding:9px 12px;font-size:13px;min-height:44px}
+#bar .x{margin-left:auto;min-width:44px;min-height:44px;background:none;border:0;font-size:18px;color:var(--fg3);cursor:pointer}
+.pill{display:inline-block;padding:3px 8px;border-radius:999px;background:#eef2f7;font-size:13px;color:var(--fg2);margin-right:6px}
 .row{display:flex;gap:8px;margin-top:8px}
 .row .btn{margin:0}
 .note{background:#fbe9dc;color:#8a4a16;border-radius:10px;padding:9px 12px;font-size:13px;margin-bottom:10px}
@@ -68,7 +68,7 @@ h1{font-size:20px;margin:0 0 4px;font-weight:700}
 #busy.show{display:flex}
 .back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--brand);font:inherit;font-weight:600;font-size:15px;padding:12px 8px 12px 0;min-height:44px;margin:-8px 0 4px;cursor:pointer}
 details.lk summary{cursor:pointer;color:#1c4f8c;font-size:14px;padding:12px 0;min-height:44px;font-weight:600}
-code.lnk{display:block;font-size:11px;word-break:break-all;background:#f3f5f9;padding:8px;border-radius:8px;color:var(--fg2);margin:6px 0 10px}
+code.lnk{display:block;font-size:13px;word-break:break-all;background:#f3f5f9;padding:8px;border-radius:8px;color:var(--fg2);margin:6px 0 10px}
 </style>
 <style id="hl-splash-css">
 /* Màn hình mở app – cùng thiết kế với Bảng điều hành (16/11/2026). Vỏ app điều khiển thời điểm tắt. */
@@ -109,7 +109,7 @@ code.lnk{display:block;font-size:11px;word-break:break-all;background:#f3f5f9;pa
 @media (prefers-reduced-motion:reduce){#hl-splash,#hl-splash *{animation-duration:.01s!important;animation-delay:0s!important}#hl-splash{animation:hls-out .4s ease 1.6s forwards!important}#hl-splash .hls-s1{display:none}}
 #hl-splash{animation:none}
 #hl-splash.hls-done{animation:hls-out .6s ease forwards}
-#hl-splash .hls-gear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.10);color:rgba(255,255,255,.75);font-size:19px;display:grid;place-items:center;cursor:pointer;z-index:2}
+#hl-splash .hls-gear{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.10);color:rgba(255,255,255,.75);font-size:19px;display:grid;place-items:center;cursor:pointer;z-index:2}
 html.hl-open #hl-splash{display:none}
 </style>
 
@@ -241,7 +241,7 @@ html.hl-open #hl-splash{display:none}
   window.closeSettings = function(){ if (standalone) { go(); return; } guide(); };
   window.setMode = function(m){ S.mode = m; save(); openSettings(); toast('Đã lưu cách mở'); };
   window.copyLink = function(){ var u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('Đã chép link. Dán vào Zalo hoặc Chat để gửi đồng nghiệp.'); }, function(){ prompt('Chép link này:', u); }); };
-  window.clearCache = function(){ if (window.caches) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(function(){ location.reload(); }); else location.reload(); };
+  window.clearCache = function(){ if (window.caches) caches.keys().then(function(ks){ return Promise.all(ks.filter(function(k){ return k.indexOf('hlis-shell-') === 0; }).map(function(k){ return caches.delete(k); })); }).then(function(){ location.reload(); }); else location.reload(); };
   window.hideBar = function(remember){ document.getElementById('bar').classList.remove('show'); if (remember) { S.barHiddenUntil = Date.now() + 7*864e5; save(); } };
 
   // ---------- Chế độ khung ----------
@@ -250,7 +250,7 @@ html.hl-open #hl-splash{display:none}
   function openFrame(){
     document.querySelectorAll('.screen').forEach(function(x){ x.classList.remove('show'); }); document.getElementById('frameWrap').classList.add('show'); setInterval(maybeEnd, 250);
     var f = document.getElementById('app'); if (!f.src) f.src = C.appUrl + (C.appUrl.indexOf('?') < 0 ? '?' : '&') + 'shell=2';
-    setTimeout(function(){ if (!ready && !(S.barHiddenUntil > Date.now())) document.getElementById('bar').classList.add('show'); }, /[?&]apk=/.test(location.search) ? 20000 : (C.readyTimeout || 7000)); /* app Android: Bảng điều hành tải ~15–30 giây, đừng hiện thanh nhắc quá sớm */
+    setTimeout(function(){ if (!ready && !(S.barHiddenUntil > Date.now())) { endSplash(false); document.getElementById('bar').classList.add('show'); } }, /[?&]apk=/.test(location.search) ? 20000 : (C.readyTimeout || 7000)); /* app Android: Bảng điều hành tải ~15–30 giây, đừng hiện thanh nhắc quá sớm */
   }
 
   // ---------- Cài đặt (Android) ----------
