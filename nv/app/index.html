@@ -42,7 +42,7 @@ const $=i=>document.getElementById(i),f=$('app'),laApp=o=>/^https:\/\/[a-z0-9-]+
 let win=null,org='',hen=0,khoa=false,mayGhi=null,sanSang=false,roi=false;
 $('dn').href='https://accounts.google.com/AccountChooser?hd=himlamis.edu.vn&continue='+encodeURIComponent(APP);
 // Yêu cầu từ Android (chia sẻ, giữ biểu tượng) nằm sau dấu # nên không gửi lên máy chủ nào
-let viec=null;{const h=new URLSearchParams(location.hash.slice(1));if(h.get('mo'))viec={t:'nv-mo',mo:h.get('mo'),chu:(h.get('chu')||'').slice(0,2000)};if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+let viec=null;const banApk=()=>{try{return +localStorage.getItem('ban')||1}catch(e){return 1}};{const h=new URLSearchParams(location.hash.slice(1));if(+h.get('ban')>1)try{localStorage.setItem('ban',+h.get('ban'))}catch(e){}if(h.get('mo'))viec={t:'nv-mo',mo:h.get('mo'),chu:(h.get('chu')||'').slice(0,2000)};if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
 const gui=o=>{if(win)win.postMessage(o,org)};
 function man(td,nd,nut){$('cho').hidden=false;$('td').textContent=td;$('nd').textContent=nd;$('nut').hidden=!nut;$('vet').hidden=nut;$('dn').hidden=nut==='mang'}
 function mo(){win=null;sanSang=false;clearTimeout(hen);if(navigator.onLine===false)return man('Không có mạng','Bật Wi-Fi hoặc 4G rồi bấm Mở lại.','mang');
@@ -61,10 +61,10 @@ function moGhi(loai){if(!mayGhi){mayGhi=document.createElement('iframe');mayGhi.
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d.t!=='string')return;
  if(mayGhi&&e.source===mayGhi.contentWindow&&e.origin===location.origin){if(d.t==='nv-rec-ready'||d.t==='nv-file')win?win.postMessage(d,org,d.buf?[d.buf]:[]):mayGhi.contentWindow.postMessage({t:'nv-loi',loi:'App chưa mở xong, gửi lại sau.'},location.origin);return}
  if(!laApp(e.origin))return;
- if(d.t==='nv-app'){win=e.source;org=e.origin;sanSang=true;clearTimeout(hen);$('cho').hidden=true;gui({t:'nv-vo'});if(viec){const v=viec;viec=null;gui(v)}return}
+ if(d.t==='nv-app'){win=e.source;org=e.origin;sanSang=true;clearTimeout(hen);$('cho').hidden=true;gui({t:'nv-vo',ban:banApk()});if(viec){const v=viec;viec=null;gui(v)}return}
  if(e.source!==win)return;
  if(d.t==='nv-sau'){sau=d.n;can()}
- else if(d.t==='nv-ghi')moGhi(d.loai);
+ else if(d.t==='nv-ghi'){if(banApk()>1)location.href='intent://mo#Intent;scheme=trolyghi;package=vn.edu.himlamis.trolycongviec;end';else moGhi(d.loai)} // APK bản 2 có máy ghi riêng, tắt màn hình vẫn ghi
  else if(['nv-hello','nv-tien','nv-xong','nv-loi'].includes(d.t)&&mayGhi)mayGhi.contentWindow.postMessage(d,location.origin)});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 mo();
