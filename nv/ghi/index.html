@@ -107,14 +107,18 @@ async function batDau(){if(rec||dongGoi)return;if(!MIME)return bao('Trình duy�
  if(navigator.locks)navigator.locks.request('nv-ghi-'+t.p,()=>new Promise(ok=>{tha=ok}));
  let hang=Promise.resolve();const r=new MediaRecorder(luong,{mimeType:MIME,audioBitsPerSecond:48000});r.ondataavailable=e=>{if(e.data&&e.data.size)hang=hang.then(()=>them(t.p,e.data)).then(()=>dat(t.p,{giay:giay()})).catch(()=>phu('Máy hết chỗ lưu, đoạn sau có thể mất. Bấm Kết thúc và gửi.',1))};
  r.onstop=async()=>{await hang;await dongLai(t.p)};r.onerror=()=>{if(r.state!=='inactive')r.stop()};
- const tr=luong.getAudioTracks()[0];tr.onmute=()=>{biChan=true};tr.onunmute=()=>{biChan=false};tr.onended=()=>{if(rec&&rec.state!=='inactive'){bao('Micro bị ngắt. App đã giữ phần đã ghi.');ketThuc()}};
+ const tr=luong.getAudioTracks()[0];biChan=tr.muted;tr.onmute=()=>{biChan=true};tr.onunmute=()=>{biChan=false};tr.onended=()=>{if(rec&&rec.state!=='inactive'){bao('Micro bị ngắt. App đã giữ phần đã ghi.');ketThuc()}};
  try{ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(luong).connect(an)}catch(e){an=null}
- tich=0;moc=performance.now();biChan=false;rec=r;r.start(5000);$('ten').value='';$('bat').disabled=false;giuSang();phu('');ve();clearInterval(nhip);nhip=setInterval(ve,120)}
-function tamDung(){if(!rec)return;if(rec.state==='recording'){tich+=performance.now()-moc;rec.pause()}else{moc=performance.now();rec.resume()}ve()}
-function ketThuc(){if(!rec||rec.state==='inactive')return;if(rec.state==='recording')tich+=performance.now()-moc;tongGiay=Math.floor(tich/1000);dongGoi=true;const r=rec;rec=null;r.stop();ve()}
+ tich=0;moc=performance.now();matMs=0;ngheLai();rec=r;r.start(5000);$('ten').value='';$('bat').disabled=false;giuSang();phu('');ve();clearInterval(nhip);nhip=setInterval(ve,120)}
+/* Micro tắt vẫn cho ra bản ghi, chỉ là toàn số 0. Đủ 8 giây và 20 lần đo không có gì (hoặc trình duyệt báo micro tắt) thì cảnh báo và cộng vào t.mat. */
+let im=false,matMs=0,lang=0,demLang=0;
+function ngheLai(){if(im)matMs+=performance.now()-lang;im=false;demLang=0;lang=performance.now()}
+function doTieng(m){if(m>1e-4)ngheLai();else if(!im&&(biChan||++demLang>=20&&performance.now()-lang>=8000))im=true}
+function tamDung(){if(!rec)return;if(rec.state==='recording'){tich+=performance.now()-moc;ngheLai();rec.pause()}else{moc=performance.now();ngheLai();rec.resume()}ve()}
+function ketThuc(){if(!rec||rec.state==='inactive')return;if(rec.state==='recording'){tich+=performance.now()-moc;ngheLai()}tongGiay=Math.floor(tich/1000);dongGoi=true;const r=rec;rec=null;r.stop();ve()}
 let tongGiay=0;
 async function dongLai(p){if(luong)luong.getTracks().forEach(t=>{t.onended=null;t.stop()});if(ctx)ctx.close();an=ctx=luong=null;if(khoaMan)khoaMan.release().catch(()=>{});khoaMan=null;rec=null;clearInterval(nhip);
- const t=await lay(p),k=(await tepCua(t)).size;if(k)await luu(Object.assign(t,{tt:'cho',giay:tongGiay||t.giay,kich:k}));else await boHan(p);tongGiay=0;if(tha)tha();tha=null;phien=null;dongGoi=false;phu(PHU);ve();veDS();guiHet()}
+ const t=await lay(p),k=(await tepCua(t)).size;if(k)await luu(Object.assign(t,{tt:'cho',giay:tongGiay||t.giay,kich:k,mat:Math.min(tongGiay,Math.round(matMs/1000))}));else await boHan(p);tongGiay=0;if(tha)tha();tha=null;phien=null;dongGoi=false;phu(PHU);ve();veDS();guiHet()}
 addEventListener('beforeunload',e=>{if(rec||dongGoi){e.preventDefault();e.returnValue=''}});
 
 /* ---- Tệp có sẵn (trên điện thoại còn nhận được từ nút Chia sẻ của máy ghi Samsung) ---- */
@@ -126,18 +130,18 @@ $('csGui').onclick=async()=>{const l=chiaSe||[],tn=sach($('ten').value);chiaSe=n
  if(hong)bao('Không đọc được '+hong+' tệp, hãy chọn lại.');veDS();guiHet()};
 
 /* ---- Vẽ ---- */
-const SO=48,muc=new Float32Array(SO),bo=new Uint8Array(1024);
+const SO=48,muc=new Float32Array(SO),bo=new Float32Array(1024);
 function veSong(chay){const c=$('song'),d=devicePixelRatio||1,w=c.clientWidth*d,h=64*d;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d'),b=w/SO;x.clearRect(0,0,w,h);x.lineCap='round';x.lineWidth=b*.45;x.strokeStyle=chay?'#FF8A2B':'#2B4A5E';for(let i=0;i<SO;i++){const y=Math.max(b*.1,muc[i]*(h/2-b));x.beginPath();x.moveTo(b*(i+.5),h/2-y);x.lineTo(b*(i+.5),h/2+y);x.stroke()}}
 const chu=(i,s)=>{if($(i).textContent!==s)$(i).textContent=s};
-function ve(){const g=!!rec,d=g&&rec.state==='paused';if(g){let m=0;if(an&&!d){an.getByteTimeDomainData(bo);for(const v of bo)m=Math.max(m,Math.abs(v-128))}muc.copyWithin(0,1);muc[SO-1]=Math.min(1,Math.sqrt(m*256/16000))}else muc.fill(0);veSong(g&&!d);
- chu('gio',gioc(g?giay():0));$('gio').className=g?'g':'';chu('tt',g?d?'Đang tạm dừng':biChan?'Ứng dụng khác đang chiếm micro, đoạn này không có tiếng':'Đang ghi. Chuyển tab vẫn ghi tiếp, đừng đóng trang này.':dongGoi?'Đang đóng gói bản ghi…':'Sẵn sàng');$('tt').className=g&&!d?biChan?'do':'cam':'';
- $('nhap').hidden=$('bat').hidden=$('chon').hidden=g;$('bat').disabled=dongGoi;$('ghi2').hidden=!g;chu('dung',d?'Ghi tiếp':'Tạm dừng');document.title=(g?(d?'Tạm dừng ':'Đang ghi ')+gioc(giay())+' · ':'')+'Ghi âm họp · Trợ lý công việc'}
+function ve(){const g=!!rec,d=g&&rec.state==='paused';if(g){let m=0;if(an&&!d){an.getFloatTimeDomainData(bo);for(const v of bo)m=Math.max(m,Math.abs(v));doTieng(m)}muc.copyWithin(0,1);muc[SO-1]=Math.min(1,Math.sqrt(m*2))}else muc.fill(0);veSong(g&&!d);
+ chu('gio',gioc(g?giay():0));$('gio').className=g?'g':'';chu('tt',g?d?'Đang tạm dừng':im?'Không có tiếng. Kiểm tra micro có đang tắt hoặc bị app khác chiếm không.':'Đang ghi. Chuyển tab vẫn ghi tiếp, đừng đóng trang này.':dongGoi?'Đang đóng gói bản ghi…':'Sẵn sàng');$('tt').className=g&&!d?im?'do':'cam':'';
+ $('nhap').hidden=$('bat').hidden=$('chon').hidden=g;$('bat').disabled=dongGoi;$('ghi2').hidden=!g;chu('dung',d?'Ghi tiếp':'Tạm dừng');document.title=(g?(d?'Tạm dừng ':im?'KHÔNG CÓ TIẾNG ':'Đang ghi ')+gioc(giay())+' · ':'')+'Ghi âm họp · Trợ lý công việc'}
 function veNoi(){$('noiF').hidden=daNoi()}
 function veMang(){for(const b of $('mang').children)b.setAttribute('aria-pressed',b.textContent===mang);$('mat').setAttribute('aria-pressed',mat);$('mat').textContent=mat?'Họp riêng (MẬT): đang bật':'Họp riêng (MẬT): tắt'}
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e},nutM=(s,f,c)=>{const b=el('button',c||'',s);b.onclick=f;return b};
 let luotVe=0;async function veDS(){const luot=++luotVe,l=(await tat()).filter(t=>t.tt==='cho'||t.tt==='xong').slice(0,15);if(luot!==luotVe)return;const h=document.createDocumentFragment();if(l.length)h.append(el('h2','','Bản ghi gần đây'));
  for(const t of l){const c=el('div','the'),dg=dangGui===t.p;c.append(el('b','',t.tenTep||tenTep(t)));c.append(el('p','',(t.giay>0?gioc(t.giay)+' · ':'')+((t.kich||0)/1048576).toFixed(1).replace('.',',')+' MB'));
-  const g=t.gui&&new Date(t.gui),s=t.tt==='xong'?[(t.trung?'Đã có trên Drive, không gửi lại. Kiểm lúc ':'Đã lên Drive lúc ')+so(g.getHours())+':'+so(g.getMinutes())+' '+so(g.getDate())+'/'+so(g.getMonth()+1),'luc']:dg?['Đang gửi '+pt+'%','xanh']:!daNoi()?['Đang giữ trên máy, chờ nối Drive','']:t.loi?[t.loi,'do']:['Chờ gửi',''];c.append(el('p',s[1],s[0]));
+  const g=t.gui&&new Date(t.gui),s=t.tt==='xong'?[(t.trung?'Đã có trên Drive, không gửi lại. Kiểm lúc ':'Đã lên Drive lúc ')+so(g.getHours())+':'+so(g.getMinutes())+' '+so(g.getDate())+'/'+so(g.getMonth()+1),'luc']:dg?['Đang gửi '+pt+'%','xanh']:!daNoi()?['Đang giữ trên máy, chờ nối Drive','']:t.loi?[t.loi,'do']:['Chờ gửi',''];c.append(el('p',s[1],s[0]));if(t.mat>0)c.append(el('p','do',t.mat>=t.giay-1?'Cả bản ghi không có tiếng':'Có '+gioc(t.mat)+' không có tiếng'));
   if(t.tt==='cho'&&!dg){const r=el('div','r');if(daNoi())r.append(nutM('Gửi lại ngay',guiHet));r.append(nutM('Lưu về máy',async()=>{const a=el('a');a.hidden=true;a.href=URL.createObjectURL(await tepCua(t));a.download=(t.tenTep||tenTep(t))+(t.duoi||'.m4a');document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},60000)}));
    const x=nutM('Bỏ bản ghi',async()=>{if(x.dataset.hoi){await boHan(t.p);veDS()}else{x.dataset.hoi=1;x.textContent='Bấm lần nữa để bỏ hẳn';x.style.color='var(--do)';setTimeout(()=>{delete x.dataset.hoi;x.textContent='Bỏ bản ghi';x.style.color=''},4000)}});r.append(x);c.append(r)}h.append(c)}
  $('ds').replaceChildren(h)}
