@@ -26,15 +26,15 @@ h1{font-size:24px;line-height:1.3;margin:20px 0 4px}p{margin:0;max-width:34ch;co
 #nut{display:grid;gap:12px;width:min(320px,100%);margin-top:24px}
 button,.nut{font:inherit;font-weight:600;min-height:52px;border-radius:14px;border:1px solid #4C7086;background:none;color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .nut.p{background:#fff;color:#07131D;border-color:#fff}:focus-visible{outline:3px solid #06A3D8;outline-offset:2px}
-#ghi{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;background:#F4F8FB;display:grid;grid-template-rows:auto 1fr}
-#ghi iframe{position:static}#ghi .d{background:#07131D;padding:6px 8px;display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}#ghi .d span{flex:1}#ghi button{min-height:44px;padding:6px 16px}
+#ghi{position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;background:#07131D}
+#ghi iframe{position:static}
 </style>
 </head>
 <body>
 <iframe id="app" title="Trợ lý công việc" allow="clipboard-write; clipboard-read; autoplay; fullscreen"></iframe>
 <div id="cho" role="status"><img src="icon-192.png" alt=""><h1 id="td">Trợ lý công việc</h1><p id="nd">Đang mở sổ công việc…</p><div class="vet" id="vet"><i></i></div>
 <div id="nut" hidden><a class="nut p" id="dn" target="_blank" rel="opener">Đăng nhập tài khoản trường</a><button id="lai">Mở lại</button></div></div>
-<div id="ghi" hidden><div class="d"><span>Đang ghi thì đừng tắt app. Quay lại vẫn ghi tiếp.</span><button id="ve">Về app</button></div></div>
+<div id="ghi" hidden></div>
 <script>
 (function(){
 const APP='https://script.google.com/a/macros/himlamis.edu.vn/s/AKfycbye6flVf2PXtv1aHgfWliXLvAl74E-VbDdmFt7LNLtzuS6kefW8YA96iPdd4-XJZmfl8Q/exec';
@@ -56,16 +56,15 @@ let boQua=false,sau=0;
 const can=()=>{const c=sau>0||!$('ghi').hidden;if(c&&!khoa){history.pushState({k:1},'');khoa=true}else if(!c&&khoa){khoa=false;boQua=true;history.back()}};
 addEventListener('popstate',()=>{if(boQua){boQua=false;can();return}if(!khoa)return;khoa=false;if(!$('ghi').hidden){dongGhi();return}gui({t:'nv-lui'})});
 function dongGhi(){$('ghi').hidden=true;can()}
-$('ve').onclick=dongGhi;
-function moGhi(loai){if(!mayGhi){mayGhi=document.createElement('iframe');mayGhi.title='Ghi âm cuộc họp';mayGhi.allow='microphone; screen-wake-lock';mayGhi.src='../ghi/?khung=1&loai='+encodeURIComponent(loai||'Họp ngày');$('ghi').append(mayGhi)}$('ghi').hidden=false;can()}
+function moGhi(){if(!mayGhi){mayGhi=document.createElement('iframe');mayGhi.title='Ghi âm cuộc họp';mayGhi.allow='microphone; screen-wake-lock';mayGhi.src='../ghi/?khung=1';$('ghi').append(mayGhi)}$('ghi').hidden=false;can()}
 addEventListener('message',e=>{const d=e.data;if(!d||typeof d.t!=='string')return;
- if(mayGhi&&e.source===mayGhi.contentWindow&&e.origin===location.origin){if(d.t==='nv-rec-ready'||d.t==='nv-file')win?win.postMessage(d,org,d.buf?[d.buf]:[]):mayGhi.contentWindow.postMessage({t:'nv-loi',loi:'App chưa mở xong, gửi lại sau.'},location.origin);return}
+ if(mayGhi&&e.source===mayGhi.contentWindow&&e.origin===location.origin){if(d.t==='nv-ve')dongGhi();return}
  if(!laApp(e.origin))return;
  if(d.t==='nv-app'){win=e.source;org=e.origin;sanSang=true;clearTimeout(hen);$('cho').hidden=true;gui({t:'nv-vo',ban:banApk()});if(viec){const v=viec;viec=null;gui(v)}return}
  if(e.source!==win)return;
  if(d.t==='nv-sau'){sau=d.n;can()}
- else if(d.t==='nv-ghi'){if(banApk()>1)location.href='intent://mo#Intent;scheme=trolyghi;package=vn.edu.himlamis.trolycongviec;end';else moGhi(d.loai)} // APK bản 2 có máy ghi riêng, tắt màn hình vẫn ghi
- else if(['nv-hello','nv-tien','nv-xong','nv-loi'].includes(d.t)&&mayGhi)mayGhi.contentWindow.postMessage(d,location.origin)});
+ else if(d.t==='nv-ghi'){if(banApk()>1)location.href='intent://mo#Intent;scheme=trolyghi;package=vn.edu.himlamis.trolycongviec;end';else moGhi()} // APK bản 2 có máy ghi riêng, tắt màn hình vẫn ghi
+});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 mo();
 })();
