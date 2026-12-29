@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A2A5E">
+<title>My Himlamis</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- Vỏ của app Android "My Himlamis". Dữ liệu nằm trong Web App của trường mở ở khung bên dưới; trang này không lưu và không gửi dữ liệu đi đâu. Đổi link: sửa APP. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#0A2A5E;overflow:hidden}
+body{font:16px/1.5 'Be Vietnam Pro',Arial,sans-serif}
+iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;background:#F4F8FF}
+#cho{position:fixed;top:0;left:0;width:100%;height:100%;z-index:2;background:#0A2A5E;color:#fff;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+#cho>*{flex-shrink:0}#cho::before,#cho::after{content:'';margin:auto}
+#cho img{width:104px;height:104px}
+h1{font-size:24px;line-height:1.3;margin:20px 0 4px}p{margin:0;max-width:36ch;color:#D7E5FC}
+small{display:block;font-size:14px;color:#B7CCF1;margin-top:4px}h1 small{font-weight:400}
+.vet{width:120px;height:4px;border-radius:2px;background:#1F4A8C;margin-top:24px;overflow:hidden}.vet i{display:block;width:40%;height:100%;border-radius:2px;background:#F5B942;animation:di 1.2s infinite ease-in-out}
+@keyframes di{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){.vet i{animation:none;width:100%}}
+#nut{display:grid;gap:12px;width:min(320px,100%);margin-top:24px}
+button,.nut{font:inherit;font-weight:600;line-height:1.35;min-height:56px;border-radius:14px;border:1px solid #6F93CB;background:none;color:#fff;padding:8px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+button small,.nut small{margin:0;font-weight:400}
+.nut.p{background:#fff;color:#0A2A5E;border-color:#fff}.nut.p small{color:#40598A}:focus-visible{outline:3px solid #F5B942;outline-offset:2px}
+</style>
+</head>
+<body>
+<iframe id="app" title="My Himlamis" allow="camera; microphone; geolocation; clipboard-write; clipboard-read; autoplay; fullscreen"></iframe>
+<div id="cho" role="status"><img src="icon-192.png" alt=""><h1 id="td">My Himlamis</h1><p id="nd"></p><p><small id="en" lang="en"></small></p><div class="vet" id="vet"><i></i></div>
+<div id="nut" hidden><a class="nut p" id="dn" target="_blank" rel="noopener">Đăng nhập tài khoản trường<small lang="en">Sign in with your school account</small></a><button id="lai">Mở lại<small lang="en">Try again</small></button></div></div>
+<script>
+(function(){
+const APP='https://script.google.com/a/macros/himlamis.edu.vn/s/AKfycbxhLui4OpS-D1DNBwQ5M10cVnkfg5f4W4Sywxjx-o1PYNXeX9mukooS1H5CajyhooTkjA/exec';
+const $=i=>document.getElementById(i),f=$('app'),laApp=o=>/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(o);
+let win=null,org='',hen=0,khoa=false,sanSang=false,roi=false,boQua=false,sau=0;
+$('dn').href='https://accounts.google.com/AccountChooser?hd=himlamis.edu.vn&continue='+encodeURIComponent(APP);
+function man(td,nd,en,nut){$('cho').hidden=false;$('td').textContent=td;$('nd').textContent=nd;$('en').textContent=en;$('nut').hidden=!nut;$('vet').hidden=!!nut;$('dn').hidden=nut==='mang'}
+function manDn(){man('Chưa vào được My Himlamis','App cần email trường @himlamis.edu.vn đã được mở quyền. Đăng nhập xong, quay lại đây và bấm Mở lại.','This app needs an approved school email. Sign in, come back here and tap Try again.','dn')}
+function mo(){win=null;sanSang=false;sau=0;can();clearTimeout(hen);
+ if(navigator.onLine===false)return man('Không có mạng','Bật Wi-Fi hoặc 4G rồi bấm Mở lại.','No connection. Turn on Wi-Fi or mobile data, then tap Try again.','mang');
+ man('My Himlamis','Đang mở…','Opening…','');f.src=APP+'?vo='+Date.now();
+ hen=setTimeout(()=>{if(!sanSang)manDn()},20000)}
+$('lai').onclick=mo;$('dn').addEventListener('click',()=>{roi=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roi&&!sanSang){roi=false;mo()}});
+addEventListener('online',()=>{if(!sanSang)mo()});
+/* Nút Quay lại của điện thoại: đóng lớp đang mở trong app trước, hết lớp mới thoát */
+function can(){const c=sau>0;if(c&&!khoa){history.pushState({k:1},'');khoa=true}else if(!c&&khoa){khoa=false;boQua=true;history.back()}}
+addEventListener('popstate',()=>{if(boQua){boQua=false;can();return}if(!khoa)return;khoa=false;if(win)win.postMessage({t:'mh-lui'},org)});
+addEventListener('message',e=>{const d=e.data;if(!d||typeof d.t!=='string'||!laApp(e.origin))return;
+ if(d.t==='mh-app'){win=e.source;org=e.origin;sanSang=true;clearTimeout(hen);$('cho').hidden=true;return}
+ if(e.source!==win)return;
+ if(d.t==='mh-sau'){sau=d.n?1:0;can()}
+ else if(d.t==='mh-dn'){sanSang=false;roi=true;manDn()}
+});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+mo();
+})();
+</script>
+</body>
+</html>
